@@ -85,11 +85,26 @@ Also needed: [Atkinson Hyperlegible](custom-firmware/fonts/README.md) Bold, for 
 - [ ] Look for other performance bottlenecks and new features worth adding
 - [ ] Restyle the HDMI skins and check languages with long labels (German and others)
 
-## Safety first
+## ⚠️ Warning
 
-Flashing a camera can make it unusable. NX1000 updates have no checksum, and no way to recover a failed one
-without opening the camera is known. The custom build is designed so you can always go back to stock with
-a normal firmware update. Read [**custom-firmware/README.md**](custom-firmware/README.md) before you put anything on a real camera.
+> [!CAUTION]
+> ### I am not responsible for your camera
+>
+> **Flashing custom firmware can permanently brick your camera.** I take **no responsibility** for any
+> damage, data loss, bricked or otherwise unusable cameras, or any other consequences of using anything in
+> this repository.
+>
+> This project exists to **show that a firmware this old can still be updated**. It is not a product, it
+> comes with no support, and it has no guarantee that it works on your camera.
+>
+> **If you want to try it on a real camera, you do so entirely at your own discretion and your own risk.**
+
+Why the risk is real:
+
+- NX1000 updates have no checksum and no read-back check.
+- No way is known to recover a failed update without opening the camera.
+
+Read [**custom-firmware/README.md**](custom-firmware/README.md) before you put anything on a real camera.
 
 ## License
 

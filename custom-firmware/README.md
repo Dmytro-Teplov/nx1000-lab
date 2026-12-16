@@ -64,13 +64,15 @@ start again, and the only known fixes need it opened (UART/JTAG). That risk is t
 Samsung update. This build avoids adding new risk:
 
 - The code is unchanged and the version stays **01.15**. The camera only offers versions that are the same as
-  or newer than the one it runs, so keeping 01.15 means a stock 1.15 card can always undo the change.
+  or newer than the one it runs, so keeping 01.15 means a stock 1.15 card should be accepted to undo the
+  change. This has only been tested in the emulator, and it only works if the camera still starts and can
+  reach the menu.
 - The update runs through Samsung's own menu updater, the same code path as an official update. Only the
   graphics it writes differ.
 - The new `.Rom` is smaller than the stock one, so it fits the partition with room to spare.
 
-In the emulator, the full round trip works: stock → flat UI with the camera's own updater, then back to stock
-the same way.
+In the emulator, the full round trip worked: stock → flat UI with the camera's own updater, then back to stock
+the same way. It has not been tested on a real camera.
 
 **Steps:**
 
@@ -83,12 +85,13 @@ the same way.
 3. Fully charge the battery.
 4. On the camera: MENU → Settings page 3 → Device Information → Firmware Update → Body Firmware. Answer
    **Yes** to "Body Upgrade? 01.15 > 01.15". Don't touch the camera until it restarts.
-5. **To go back:** put in the recovery card and do the same steps.
+5. **To try going back:** put in the recovery card and do the same steps. This only works if the camera still
+   starts and the menu works, and it has only been tested in the emulator.
 
 **What still isn't covered:**
 
 - Screens the emulator cannot reach haven't been seen with the new skin: HDMI output, Wi-Fi with a real
-  chip, a real lens, and playback of real photos. If one of them looks wrong, use the recovery card.
+  chip, a real lens, and playback of real photos. If one of them looks wrong, you can try the recovery card.
 - If the UI did not start at all, there would be no menu to reflash from, and no SD-only rescue is known.
   The menu route to the updater has been checked in the emulator with this skin.
 
