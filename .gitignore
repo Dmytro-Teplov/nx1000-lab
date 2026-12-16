@@ -1,0 +1,21 @@
+# Python / OS / local tools
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# Samsung's firmware and everything made from it (copyrighted; users supply their own copy).
+# Patterns cover both cases because Samsung ships nx1000.Rom and cards often show NX1000.ROM.
+original-firmware/*
+!original-firmware/README.md
+custom-firmware/out/
+custom-firmware/work/
+emulator/data/
+research/work/
+*.[Rr][Oo][Mm]
+nx1000*.[Bb][Ii][Nn]
+
+# Fonts are downloaded separately (see custom-firmware/fonts/README.md)
+custom-firmware/fonts/*
+!custom-firmware/fonts/README.md

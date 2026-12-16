@@ -1,0 +1,4 @@
+# Let Fn open while photos are still saving (stock 01.15). Menu, OK, arrows etc. stay locked.
+# Live-view key gate 0xc046c380, jump-table entry for key code 6 (Fn): "block" -> "allow".
+# Tested in the emulator only, with the pending-shot counter forced up. NOT tested on a camera.
+0xc046c44c 84c446c0 bcc446c0

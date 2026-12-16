@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NX1000 emulator</title>
+<!--
+  Bookmarkable link to the emulator. The emulator's web server takes the first free port from 8765, so
+  its address can change between runs. This page looks for it on ports 8765-8784 and shows it in a
+  full-window frame, so the address in the browser stays the same. If the emulator stops or is restarted
+  on another port, the page finds it again by itself.
+-->
+<style>
+  :root { --bg: #f4f5f7; --fg: #1d1f24; --dim: #6b7080; --accent: #6758f5; --card: #ffffff; --line: #dcdee4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16171b; --fg: #f3f4f9; --dim: #9599a6; --accent: #a39bf8; --card: #22242a; --line: #353639; }
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+               font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: var(--bg); }
+  body.connected iframe { display: block; }
+  #wait { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+  body.connected #wait { display: none; }
+  .card { max-width: 460px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 28px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 8px 0; color: var(--dim); }
+  code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--fg); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+         margin-right: 8px; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head>
+<body>
+<iframe id="emu" title="NX1000 emulator" allow="clipboard-write"></iframe>
+<div id="wait"><div class="card">
+  <h1><span class="dot"></span><span id="state">Looking for the emulator…</span></h1>
+  <p>Start it with <code>emulator/start.sh</code>, or double-click <code>start.command</code> on a Mac.
+     This page connects as soon as it is running, on any port from 8765 to 8784.</p>
+  <p>Keep this page bookmarked: its address does not change.</p>
+</div></div>
+<script>
+const PORTS = Array.from({length: 20}, (_, i) => 8765 + i);
+const HOST = '127.0.0.1';                 // the emulator listens on IPv4 loopback only
+const frame = document.getElementById('emu');
+const state = document.getElementById('state');
+let port = null, misses = 0;
+
+// The emulator answers /nx1000-emulator.png with a 1x1 image. Loading it as an <img> works from a
+// file:// page without CORS, and the path makes a false match with another local server unlikely.
+function probe(p) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const timer = setTimeout(() => { img.src = ''; resolve(false); }, 1500);
+    img.onload = () => { clearTimeout(timer); resolve(true); };
+    img.onerror = () => { clearTimeout(timer); resolve(false); };
+    img.src = `http://${HOST}:${p}/nx1000-emulator.png?t=${Date.now()}`;
+  });
+}
+
+async function scan() {
+  const hits = await Promise.all(PORTS.map(probe));
+  const i = hits.indexOf(true);
+  return i < 0 ? null : PORTS[i];
+}
+
+function connect(p) {
+  port = p; misses = 0;
+  frame.src = `http://${HOST}:${p}/`;
+  document.body.classList.add('connected');
+  document.title = 'NX1000 emulator';
+  frame.addEventListener('load', () => frame.focus(), {once: true});
+}
+
+function disconnect() {
+  port = null;
+  document.body.classList.remove('connected');
+  frame.removeAttribute('src');
+  state.textContent = 'Emulator stopped. Waiting for it to start again…';
+  document.title = 'NX1000 emulator (waiting)';
+}
+
+async function tick() {
+  if (port === null) {
+    const p = await scan();
+    if (p !== null) connect(p);
+  } else if (await probe(port)) {
+    misses = 0;
+  } else if (++misses >= 2) {
+    disconnect();
+  }
+  setTimeout(tick, 2000);
+}
+
+// keep keyboard shortcuts (arrows, Enter, M, F, ...) going to the emulator
+window.addEventListener('focus', () => { if (port !== null) frame.focus(); });
+tick();
+</script>
+</body>
+</html>
